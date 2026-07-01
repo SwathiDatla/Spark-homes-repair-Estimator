@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>Spark Homes Repair Estimator</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root {
+      --bg:#f5f7fb; --card:#ffffff; --ink:#111827; --muted:#6b7280;
+      --brand:#e65a00; --brand2:#f97316; --danger:#ef4444; --warn:#f59e0b;
+      --line:#e5e7eb; --shadow:0 10px 30px rgba(17,24,39,.08);
+      --radius:18px;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+    header {
+      position:sticky;
+      top:0;
+      z-index:30;
+      background:linear-gradient(135deg,#05070d,#0b1020);
+      color:white;
+      padding:12px 16px;
+      box-shadow:var(--shadow);
+    }
+    .top {
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      max-width:1100px;
+      margin:auto;
+      min-height:48px;
+    }
+    .brand {
+      font-weight:800;
+      font-size:18px;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+      color:#ffffff;
+    }
+
+
+    .brand-badge {
+      width:166px;
+      height:46px;
+      border-radius:999px;
+      background:#ffffff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 166px;
+      box-shadow:0 6px 16px rgba(0,0,0,.22);
+      padding:5px 10px;
+    }
+    .brand-logo {
+      width:148px;
+      height:34px;
+      object-fit:contain;
+      display:block;
+    }
+    @media (max-width:520px) {
+      .brand { font-size:14px; gap:8px; }
+      .brand-badge { width:128px; height:40px; flex-basis:128px; padding:4px 8px; }
+      .brand-logo { width:112px; height:28px; }
+    }
+
+    .pill { font-size:12px; background:rgba(255,255,255,.16); padding:7px 10px; border-radius:999px; }
+    main { max-width:1100px; margin:0 auto; padding:14px; }
+    .hero { background:linear-gradient(135deg,#fff,#eef6ff); border:1px solid var(--line); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); margin-bottom:14px; }
+    .hero h1 { margin:0 0 6px; font-size:25px; line-height:1.08; }
+    .hero p { margin:0; color:var(--muted); font-size:14px; }
+    .grid { display:grid; grid-template-columns:1fr; gap:14px; }
+    @media (min-width:900px) { .grid { grid-template-columns:330px 1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow); }
+    h2 { margin:0 0 12px; font-size:17px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 5px; font-weight:700; }
+    input, select, textarea, button { font:inherit; }
+    input, select, textarea {
+      width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:white; outline:none;
+    }
+    textarea { min-height:70px; resize:vertical; }
+    button {
+      border:0; border-radius:12px; padding:11px 13px; font-weight:800; cursor:pointer;
+      background:var(--brand); color:white;
+    }
+    button.secondary { background:#e5e7eb; color:#111827; }
+    button.danger { background:var(--danger); }
+    button.small { padding:8px 10px; font-size:12px; border-radius:10px; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .row > * { flex:1; }
+    .totalBar {
+      position:sticky; top:56px; z-index:25; margin-bottom:14px; background:#111827; color:white;
+      border-radius:18px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow);
+    }
+    .totalBar strong { font-size:22px; }
+    .progressWrap { background:#374151; height:8px; border-radius:999px; overflow:hidden; margin-top:8px; }
+    .progress { background:linear-gradient(90deg,var(--brand2),#a7f3d0); height:100%; width:0%; transition:.2s; }
+    .room-tabs { display:flex; gap:8px; overflow:auto; padding-bottom:8px; }
+    .tab { white-space:nowrap; background:#eef2ff; color:#1e3a8a; padding:9px 11px; border-radius:999px; font-weight:800; font-size:12px; cursor:pointer; border:1px solid #dbeafe; }
+    .tab.active { background:var(--brand); color:white; }
+    details { border:1px solid var(--line); border-radius:15px; background:white; margin:10px 0; overflow:hidden; }
+    summary { padding:13px; font-weight:900; cursor:pointer; background:#f9fafb; display:flex; justify-content:space-between; gap:8px; }
+    .groupBody { padding:10px; }
+    .item { border:1px solid var(--line); border-radius:14px; padding:11px; margin:10px 0; background:#fff; }
+    .itemTop { display:flex; gap:8px; align-items:flex-start; }
+    .itemName { flex:1; font-weight:800; font-size:14px; }
+    .meta { color:var(--muted); font-size:12px; margin-top:2px; }
+    .check { width:22px; height:22px; flex:0 0 22px; }
+    .itemControls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .lineTotal { text-align:right; font-weight:900; color:#065f46; margin-top:8px; }
+    .empty { color:var(--muted); text-align:center; padding:20px; }
+    .photos { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+    .photo { position:relative; border-radius:12px; overflow:hidden; border:1px solid var(--line); }
+    .photo img { width:100%; height:95px; object-fit:cover; display:block; }
+    .photo button { position:absolute; top:5px; right:5px; padding:4px 7px; font-size:11px; background:rgba(239,68,68,.95); }
+    .deal { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .notice { font-size:12px; color:#374151; background:#f3f4f6; border-radius:12px; padding:10px; line-height:1.4; }
+    .footerActions { position:sticky; bottom:0; background:rgba(245,247,251,.94); backdrop-filter:blur(8px); padding:10px 0; display:flex; gap:8px; }
+  </style>
+</head>
+<body>
+<header id="appHeader">
+  <div class="top">
+    <div class="brand">
+            <span class="brand-badge"><img src="data:image/png;base64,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" alt="Spark Group" class="brand-logo"></span>
+            <span>Spark Homes Repair Estimator</span>
+          </div>
+    <div class="pill" id="onlineStatus">Mobile Offline PWA</div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h1>Repair estimates built for property walkthroughs.</h1>
+    <p>Room-by-room mobile estimator with standard pricing, live totals, photos, offline storage, and Excel/ZIP export.</p>
+  </section>
+
+  <div class="totalBar">
+    <div>
+      <div style="font-size:12px;color:#cbd5e1">Current Project Total</div>
+      <strong id="grandTotal">$0</strong>
+      <div class="progressWrap"><div id="progress" class="progress"></div></div>
+      <div id="progressText" style="font-size:12px;color:#cbd5e1;margin-top:5px">0% complete</div>
+    </div>
+    <button class="small" onclick="exportProject()">Export ZIP</button>
+  </div>
+
+  <div class="grid">
+    <aside class="card">
+      <h2>Project</h2>
+      <label>Saved Projects</label>
+      <select id="projectSelect" onchange="switchProject(this.value)"></select>
+      <label>Project Name</label>
+      <input id="projectName" placeholder="123 Main St Walkthrough" oninput="renameProject(this.value)">
+      <div class="row" style="margin-top:10px">
+        <button onclick="newProject()">New</button>
+        <button class="danger" onclick="deleteProject()">Delete</button>
+      </div>
+
+      <h2 style="margin-top:18px">Rooms</h2>
+      <label>Add Room Type</label>
+      <div class="row">
+        <select id="roomType">
+          <option>Bathroom</option><option>Bedroom</option><option>Living / Common Area</option>
+          <option>Kitchen</option><option>Interior / General</option><option>Systems & Structure</option><option>Exterior</option>
+        </select>
+        <button onclick="addRoom()">Add</button>
+      </div>
+      <div id="roomTabs" class="room-tabs" style="margin-top:12px"></div>
+      <button class="secondary" style="width:100%;margin-top:8px" onclick="removeActiveRoom()">Remove Active Room</button>
+
+      <h2 style="margin-top:18px">Photos</h2>
+      <input type="file" accept="image/*" capture="environment" multiple onchange="addPhotos(event)">
+      <div id="photos" class="photos"></div>
+
+      <h2 style="margin-top:18px">Creative Addition: Deal Analyzer</h2>
+      <div class="notice">Connect the live repair estimate to the acquisition decision.</div>
+      <div class="deal">
+        <div><label>ARV / Resale Value</label><input id="arv" type="number" oninput="saveDeal()" placeholder="250000"></div>
+        <div><label>Purchase Price</label><input id="purchase" type="number" oninput="saveDeal()" placeholder="140000"></div>
+        <div><label>Holding Costs</label><input id="holding" type="number" oninput="saveDeal()" placeholder="8000"></div>
+        <div><label>Closing Costs</label><input id="closing" type="number" oninput="saveDeal()" placeholder="12000"></div>
+        <div><label>Target Profit</label><input id="targetProfit" type="number" oninput="saveDeal()" placeholder="30000"></div>
+        <div><label>Safety Buffer</label><input id="buffer" type="number" oninput="saveDeal()" placeholder="5000"></div>
+      </div>
+      <div id="dealResult" class="notice" style="margin-top:10px"></div>
+      <div id="riskFlags" class="notice" style="margin-top:10px"></div>
+    </aside>
+
+    <section class="card">
+      <h2 id="activeRoomTitle">Repair Checklist</h2>
+      <div class="notice">Check needed repairs, enter quantity, override cost if needed, or mark a group as No Action Needed.</div>
+      <div id="checklist"></div>
+
+      <div class="footerActions">
+        <button onclick="addCustomItem()">+ Add Custom Item</button>
+        <button class="secondary" onclick="resetStandardPrices()">Reset Prices</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const REPAIR_ITEMS = [{"id":"ig-01","name":"Refinish Hardwood Floor","cost":2.35,"unit":"sqft","section":"Interior / General","group":"Flooring"},{"id":"ig-02","name":"New Hardwoods 1.5\"","cost":10.0,"unit":"sqft","section":"Interior / General","group":"Flooring"},{"id":"ig-03","name":"New Hardwoods 2\"","cost":4.75,"unit":"sqft","section":"Interior / General","group":"Flooring"},{"id":"ig-04","name":"Hardwood Splicing","cost":8.4,"unit":"sqft","section":"Interior / General","group":"Flooring"},{"id":"ig-05","name":"Vinyl Plank","cost":2.5,"unit":"sqft","section":"Interior / General","group":"Flooring"},{"id":"ig-06","name":"Carpet","cost":1.9,"unit":"sqft","section":"Interior / General","group":"Flooring"},{"id":"ig-07","name":"Interior Paint \u2014 2 Tone","cost":2.95,"unit":"sqft","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-08","name":"Drywall Repair","cost":900.0,"unit":"1,000 sqft","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-09","name":"Wallpaper Removal","cost":250.0,"unit":"room","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-10","name":"Interior Door \u2014 Hollow Slab","cost":125.0,"unit":"ea.","section":"Interior / General","group":"Doors"},{"id":"ig-11","name":"Interior Door Hardware (Knob + Hinges + Labor)","cost":25.0,"unit":"ea.","section":"Interior / General","group":"Doors"},{"id":"ig-12","name":"Bifold Door with Framing","cost":400.0,"unit":"ea.","section":"Interior / General","group":"Doors"},{"id":"ig-13","name":"Interior Door \u2014 Pre-hung","cost":200.0,"unit":"ea.","section":"Interior / General","group":"Doors"},{"id":"ig-14","name":"Front Entry Door","cost":475.0,"unit":"ea.","section":"Interior / General","group":"Doors"},{"id":"ig-15","name":"Front Entry Door Hardware","cost":80.0,"unit":"ea.","section":"Interior / General","group":"Doors"},{"id":"ig-16","name":"Exterior Door Hardware","cost":75.0,"unit":"handle","section":"Interior / General","group":"Doors"},{"id":"ig-17","name":"Exterior Insulated Side Door (Installed)","cost":500.0,"unit":"ea.","section":"Interior / General","group":"Doors"},{"id":"ig-18","name":"Sliding Glass Door","cost":1025.0,"unit":"ea.","section":"Interior / General","group":"Doors"},{"id":"ig-19","name":"Trim Out (Casing, Crown, Baseboard)","cost":3.75,"unit":"LF","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-20","name":"MISC / Punch List","cost":2650.0,"unit":"flat","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-21","name":"Finish Out Labor","cost":1350.0,"unit":"flat","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-22","name":"Light Fixtures","cost":70.0,"unit":"100 sqft","section":"Interior / General","group":"Lighting"},{"id":"ig-23","name":"Bedbug Spray / Heat Treat","cost":475.0,"unit":"ea.","section":"Interior / General","group":"Pest Control"},{"id":"ig-24","name":"Termite Treatment","cost":650.0,"unit":"ea.","section":"Interior / General","group":"Pest Control"},{"id":"ig-25","name":"Demo","cost":1375.0,"unit":"variable","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-26","name":"Haul Off","cost":725.0,"unit":"load","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-27","name":"Final Cleaning","cost":325.0,"unit":"flat","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"ig-28","name":"Staging","cost":0.9,"unit":"sqft","section":"Interior / General","group":"Paint & Wall Repair"},{"id":"kt-01","name":"Hinges and Pulls","cost":275.0,"unit":"kitchen","section":"Kitchen","group":"Cabinets"},{"id":"kt-02","name":"Cabinets Uppers","cost":125.0,"unit":"LF","section":"Kitchen","group":"Cabinets"},{"id":"kt-03","name":"Cabinets Lowers","cost":150.0,"unit":"LF","section":"Kitchen","group":"Cabinets"},{"id":"kt-04","name":"Cabinet Door Faces Only","cost":80.0,"unit":"door","section":"Kitchen","group":"Cabinets"},{"id":"kt-05","name":"Cabinets (Labor & Paint)","cost":1100.0,"unit":"kitchen","section":"Kitchen","group":"Cabinets"},{"id":"kt-06","name":"Granite + 4\" Splash Guard","cost":40.0,"unit":"LF","section":"Kitchen","group":"Countertops & Tile"},{"id":"kt-07","name":"Backsplash","cost":725.0,"unit":"house","section":"Kitchen","group":"Countertops & Tile"},{"id":"kt-08","name":"Misc Woodwork","cost":500.0,"unit":"variable","section":"Kitchen","group":"Countertops & Tile"},{"id":"kt-09","name":"Tile \u2014 Large Areas","cost":6.45,"unit":"sqft","section":"Kitchen","group":"Countertops & Tile"},{"id":"kt-10","name":"Tile \u2014 Small Areas","cost":10.0,"unit":"sqft","section":"Kitchen","group":"Countertops & Tile"},{"id":"kt-11","name":"Undermount Kitchen Sink","cost":325.0,"unit":"ea.","section":"Kitchen","group":"Appliances"},{"id":"kt-12","name":"Microwave / Hood","cost":500.0,"unit":"ea.","section":"Kitchen","group":"Appliances"},{"id":"kt-13","name":"Range","cost":725.0,"unit":"ea.","section":"Kitchen","group":"Appliances"},{"id":"kt-14","name":"Wall Oven","cost":1075.0,"unit":"ea.","section":"Kitchen","group":"Appliances"},{"id":"kt-15","name":"Cooktop","cost":550.0,"unit":"ea.","section":"Kitchen","group":"Appliances"},{"id":"kt-16","name":"Dishwasher","cost":575.0,"unit":"ea.","section":"Kitchen","group":"Appliances"},{"id":"kt-17","name":"Fridge","cost":1175.0,"unit":"ea.","section":"Kitchen","group":"Appliances"},{"id":"ba-01","name":"Granite ($/LF)","cost":35.0,"unit":"LF","section":"Bathroom","group":"Vanity & Countertop"},{"id":"ba-02","name":"New Bottom Vanity","cost":125.0,"unit":"LF","section":"Bathroom","group":"Vanity & Countertop"},{"id":"ba-03","name":"Home Depot Vanity w/ Sink (18\")","cost":225.0,"unit":"ea.","section":"Bathroom","group":"Vanity & Countertop"},{"id":"ba-04","name":"Toilet","cost":150.0,"unit":"ea.","section":"Bathroom","group":"Vanity & Countertop"},{"id":"ba-05","name":"Tile \u2014 Large Areas","cost":5.8,"unit":"sqft","section":"Bathroom","group":"Tile"},{"id":"ba-06","name":"Tile \u2014 Small Areas","cost":10.0,"unit":"sqft","section":"Bathroom","group":"Tile"},{"id":"ba-07","name":"Reglaze Tub or Chemical Clean","cost":350.0,"unit":"ea.","section":"Bathroom","group":"Tub & Shower"},{"id":"ba-08","name":"Reglaze Tub + Surround","cost":750.0,"unit":"ea.","section":"Bathroom","group":"Tub & Shower"},{"id":"ba-09","name":"Reglaze Shower","cost":1325.0,"unit":"ea.","section":"Bathroom","group":"Tub & Shower"},{"id":"ba-10","name":"Tiled Shower Tear Out + Tile Install","cost":3100.0,"unit":"ea.","section":"Bathroom","group":"Tub & Shower"},{"id":"ba-11","name":"Tub Tile Surround Tear Out + Tile Install (incl. tub)","cost":2250.0,"unit":"ea.","section":"Bathroom","group":"Tub & Shower"},{"id":"ba-12","name":"Shower Plastic Insert Tear Out + New Insert","cost":825.0,"unit":"ea.","section":"Bathroom","group":"Tub & Shower"},{"id":"ba-13","name":"Tub Tear Out + New Insert & Tub","cost":1575.0,"unit":"ea.","section":"Bathroom","group":"Tub & Shower"},{"id":"ba-14","name":"Undermount Sink","cost":150.0,"unit":"ea.","section":"Bathroom","group":"Vanity & Countertop"},{"id":"ba-15","name":"Mirror","cost":200.0,"unit":"ea.","section":"Bathroom","group":"Vanity & Countertop"},{"id":"ba-16","name":"HVL (needed if no window)","cost":275.0,"unit":"ea.","section":"Bathroom","group":"Vanity & Countertop"},{"id":"as-01","name":"Furnace","cost":3350.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-02","name":"Condensing Unit","cost":3300.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-03","name":"Package Unit","cost":4700.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-04","name":"A-Coil (if no condensing unit)","cost":1625.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-05","name":"Ducting (if NO HVAC)","cost":3200.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-06","name":"Duct Cleaning \u2014 Floor Vents","cost":550.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-07","name":"Window Unit Replacement 220","cost":575.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-08","name":"Hot Water Heater w/ Expansion Tank","cost":1425.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-09","name":"Hot Water Heater Expansion Tank Only","cost":200.0,"unit":"ea.","section":"Systems & Structure","group":"HVAC"},{"id":"as-10","name":"Switches / Outlets","cost":1400.0,"unit":"house","section":"Systems & Structure","group":"Electrical"},{"id":"as-11","name":"Standard Electrical","cost":1650.0,"unit":"house","section":"Systems & Structure","group":"Electrical"},{"id":"as-12","name":"Subfloor","cost":8.2,"unit":"sqft","section":"Systems & Structure","group":"Structural"},{"id":"as-13","name":"Framing","cost":950.0,"unit":"variable","section":"Systems & Structure","group":"Structural"},{"id":"as-14","name":"Structural (Pier)","cost":375.0,"unit":"pier","section":"Systems & Structure","group":"Structural"},{"id":"as-15","name":"Structural Foam Injection","cost":5.85,"unit":"sqft of affected area","section":"Systems & Structure","group":"Structural"},{"id":"as-16","name":"Roof","cost":1100.0,"unit":"225 sqft L&M","section":"Systems & Structure","group":"Structural"},{"id":"as-17","name":"Plumbing","cost":1000.0,"unit":"variable","section":"Systems & Structure","group":"Structural"},{"id":"as-18","name":"Electrical Panel Swap to 200A","cost":2350.0,"unit":"ea.","section":"Systems & Structure","group":"Electrical"},{"id":"as-19","name":"Full Electrical Rewire (to Studs)","cost":5.65,"unit":"sqft","section":"Systems & Structure","group":"Electrical"},{"id":"as-20","name":"Full Electrical Rewire (leaving Drywall)","cost":9.15,"unit":"sqft","section":"Systems & Structure","group":"Electrical"},{"id":"as-21","name":"Wall Insulation (to Studs)","cost":1.2,"unit":"sqft","section":"Systems & Structure","group":"Insulation & Drywall"},{"id":"as-22","name":"Attic Insulation","cost":1225.0,"unit":"1,600 sqft house","section":"Systems & Structure","group":"Insulation & Drywall"},{"id":"as-23","name":"New Drywall to Studs (L&M)","cost":5.2,"unit":"sqft","section":"Systems & Structure","group":"Insulation & Drywall"},{"id":"as-24","name":"Aluminum Wiring","cost":2450.0,"unit":"variable","section":"Systems & Structure","group":"Electrical"},{"id":"ex-01","name":"Fence Repair \u2014 Chain Link / Wood Gate","cost":225.0,"unit":"variable","section":"Exterior","group":"Fence"},{"id":"ex-02","name":"Fence Repair \u2014 Chain Link","cost":275.0,"unit":"LF","section":"Exterior","group":"Fence"},{"id":"ex-03","name":"Fence Repair \u2014 Privacy 6ft","cost":30.0,"unit":"LF","section":"Exterior","group":"Fence"},{"id":"ex-04","name":"Landscaping","cost":450.0,"unit":"variable","section":"Exterior","group":"Trees"},{"id":"ex-05","name":"Vinyl Siding (10'x10')","cost":300.0,"unit":"square","section":"Exterior","group":"Siding"},{"id":"ex-06","name":"Tuck Pointing","cost":225.0,"unit":"variable","section":"Exterior","group":"Siding"},{"id":"ex-07","name":"Exterior Paint","cost":2.6,"unit":"sqft","section":"Exterior","group":"Siding"},{"id":"ex-08","name":"Exterior Wood Repair","cost":525.0,"unit":"variable","section":"Exterior","group":"Siding"},{"id":"ex-09","name":"Siding Repair (10'x10')","cost":975.0,"unit":"section","section":"Exterior","group":"Siding"},{"id":"ex-10","name":"Tree Trimming","cost":450.0,"unit":"variable","section":"Exterior","group":"Trees"},{"id":"ex-11","name":"Tree Removal (w/o stump)","cost":1450.0,"unit":"tree","section":"Exterior","group":"Trees"},{"id":"ex-12","name":"Stump Grinding","cost":250.0,"unit":"stump","section":"Exterior","group":"Trees"},{"id":"ex-13","name":"Aluminum Window Paint (Int/Ext)","cost":700.0,"unit":"house","section":"Exterior","group":"Windows"},{"id":"ex-14","name":"Windows (3x5 sash)","cost":425.0,"unit":"ea.","section":"Exterior","group":"Windows"},{"id":"ex-15","name":"Window Repair \u2014 Non-Insulated (6x6+)","cost":35.0,"unit":"sf","section":"Exterior","group":"Windows"},{"id":"ex-16","name":"Window Repair \u2014 Insulated (6x6+)","cost":40.0,"unit":"sf","section":"Exterior","group":"Windows"},{"id":"ex-17","name":"Aluminum Framed Window Pane","cost":100.0,"unit":"pane","section":"Exterior","group":"Windows"},{"id":"ex-18","name":"Guttering","cost":4.15,"unit":"LF","section":"Exterior","group":"Siding"},{"id":"ex-19","name":"Concrete w/ Demo","cost":200.0,"unit":"sqft","section":"Exterior","group":"Siding"},{"id":"ex-20","name":"Mowing (summer, every 2 weeks)","cost":45.0,"unit":"mowing","section":"Exterior","group":"Trees"},{"id":"ex-21","name":"Garage Door \u2014 1 Car","cost":975.0,"unit":"ea.","section":"Exterior","group":"Garage"},{"id":"ex-22","name":"Garage Door \u2014 2 Car (Installed)","cost":1225.0,"unit":"ea.","section":"Exterior","group":"Garage"},{"id":"ex-23","name":"Garage Conversion","cost":8850.0,"unit":"ea.","section":"Exterior","group":"Garage"},{"id":"custom-closet-01","name":"Closet repair allowance","cost":0,"unit":"custom","section":"Interior / General","group":"Closet"},{"id":"custom-lighting-01","name":"Living area lighting allowance","cost":0,"unit":"custom","section":"Interior / General","group":"Lighting"}];
+const STORAGE_KEY = "spark_homes_estimator_v2";
+const GLOBAL_PRICE_KEY = "spark_homes_global_prices_v1";
+let state = loadState();
+let activeProjectId = state.activeProjectId;
+
+function money(n) { return (Number(n)||0).toLocaleString(undefined, {style:"currency", currency:"USD", maximumFractionDigits:0}); }
+function uid(prefix="id") { return prefix + "-" + Math.random().toString(36).slice(2,9); }
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function loadGlobalPrices() {
+  try { return JSON.parse(localStorage.getItem(GLOBAL_PRICE_KEY) || "{}"); } catch { return {}; }
+}
+function saveGlobalPrices(prices) {
+  localStorage.setItem(GLOBAL_PRICE_KEY, JSON.stringify(prices));
+}
+function applyGlobalPrices() {
+  const prices = loadGlobalPrices();
+  REPAIR_ITEMS.forEach(item => {
+    if (prices[item.id] !== undefined) item.cost = Number(prices[item.id]) || 0;
+  });
+}
+function itemRemovedForProject(project, itemId) {
+  return (project.removedItems || []).includes(itemId);
+}
+function roomSectionForType(type) {
+  if(type === "Bathroom") return "Bathroom";
+  if(type === "Bedroom") return "Bedroom";
+  if(type === "Living / Common Area") return "Living / Common Area";
+  return type;
+}
+applyGlobalPrices();
+
+
+function starterRooms() {
+  return [
+    {id:uid("room"), type:"Interior / General", name:"Interior / General"},
+    {id:uid("room"), type:"Kitchen", name:"Kitchen 1"},
+    {id:uid("room"), type:"Bathroom", name:"Bathroom 1"},
+    {id:uid("room"), type:"Systems & Structure", name:"Systems & Structure"},
+    {id:uid("room"), type:"Exterior", name:"Exterior"}
+  ];
+}
+function createProject(name="New Project") {
+  const id = uid("project");
+  return {
+    id, name, createdAt:new Date().toISOString(), activeRoomId:null,
+    rooms: starterRooms(), selections:{}, noAction:{}, notes:"", photos:[], removedItems:[],
+    deal: {arv:"", purchase:"", holding:"", closing:"", targetProfit:"", buffer:""}
+  };
+}
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) return JSON.parse(saved);
+  const p = createProject("Sample Walkthrough");
+  p.activeRoomId = p.rooms[0].id;
+  return {activeProjectId:p.id, projects:[p]};
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function currentProject() {
+  const p = state.projects.find(p => p.id === activeProjectId) || state.projects[0];
+  if(!p.removedItems) p.removedItems = [];
+  if(!p.deal) p.deal = {arv:"", purchase:"", holding:"", closing:"", targetProfit:"", buffer:""};
+  return p;
+}
+function currentRoom() { const p=currentProject(); return p.rooms.find(r => r.id === p.activeRoomId) || p.rooms[0]; }
+
+function render() {
+  const p = currentProject();
+  if (!p.activeRoomId && p.rooms.length) p.activeRoomId = p.rooms[0].id;
+  document.getElementById("projectName").value = p.name;
+  document.getElementById("projectSelect").innerHTML = state.projects.map(pr => `<option value="${pr.id}" ${pr.id===p.id?"selected":""}>${escapeHtml(pr.name)}</option>`).join("");
+  renderRooms();
+  renderChecklist();
+  renderPhotos();
+  renderTotals();
+  renderDeal();
+  saveState();
+}
+function escapeHtml(s) { return String(s||"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+
+function newProject() {
+  const p=createProject("Property " + (state.projects.length+1));
+  p.activeRoomId=p.rooms[0].id;
+  state.projects.push(p); activeProjectId=p.id; state.activeProjectId=p.id; 
+render();
+}
+function deleteProject() {
+  if (state.projects.length===1) return alert("Keep at least one project.");
+  if (!confirm("Delete this project?")) return;
+  state.projects=state.projects.filter(p=>p.id!==activeProjectId);
+  activeProjectId=state.projects[0].id; state.activeProjectId=activeProjectId; render();
+}
+function switchProject(id) { activeProjectId=id; state.activeProjectId=id; render(); }
+function renameProject(name) { currentProject().name=name || "Untitled Project"; saveState(); renderProjectSelectOnly(); }
+function renderProjectSelectOnly() {
+  const p=currentProject();
+  document.getElementById("projectSelect").innerHTML = state.projects.map(pr => `<option value="${pr.id}" ${pr.id===p.id?"selected":""}>${escapeHtml(pr.name)}</option>`).join("");
+  saveState();
+}
+
+function addRoom() {
+  const p=currentProject(); const type=document.getElementById("roomType").value;
+  const count=p.rooms.filter(r=>r.type===type).length+1;
+  const name = ["Kitchen","Interior / General","Systems & Structure","Exterior"].includes(type) ? type : `${type} ${count}`;
+  const r={id:uid("room"), type, name};
+  p.rooms.push(r); p.activeRoomId=r.id; render();
+}
+function removeActiveRoom() {
+  const p=currentProject();
+  if (p.rooms.length<=1) return alert("Keep at least one room.");
+  if (!confirm("Remove this room and its selections?")) return;
+  const rid=p.activeRoomId;
+  p.rooms=p.rooms.filter(r=>r.id!==rid);
+  Object.keys(p.selections).forEach(k=>{ if(k.startsWith(rid+"::")) delete p.selections[k]; });
+  Object.keys(p.noAction).forEach(k=>{ if(k.startsWith(rid+"::")) delete p.noAction[k]; });
+  p.activeRoomId=p.rooms[0].id; render();
+}
+function renderRooms() {
+  const p=currentProject();
+  document.getElementById("roomTabs").innerHTML=p.rooms.map(r=>`<div class="tab ${r.id===p.activeRoomId?"active":""}" onclick="setRoom('${r.id}')">${escapeHtml(r.name)}</div>`).join("");
+}
+function setRoom(id) { currentProject().activeRoomId=id; render(); }
+
+function itemsForRoom(room) {
+  const p=currentProject();
+  let base=[];
+  if (room.type==="Bathroom") {
+    base = REPAIR_ITEMS.filter(i => i.section === "Bathroom");
+  } else if (room.type==="Bedroom") {
+    base = REPAIR_ITEMS.filter(i => i.section === "Interior / General" && ["Flooring","Paint & Wall Repair","Doors","Closet"].includes(i.group));
+  } else if (room.type==="Living / Common Area") {
+    base = REPAIR_ITEMS.filter(i => i.section === "Interior / General" && ["Flooring","Paint & Wall Repair","Doors","Lighting"].includes(i.group));
+  } else {
+    base = REPAIR_ITEMS.filter(i => i.section === room.type);
+  }
+  return base.filter(i => !itemRemovedForProject(p, i.id));
+}
+function selectionKey(roomId,itemId) { return roomId+"::"+itemId; }
+function groupKey(roomId,group) { return roomId+"::GROUP::"+group; }
+
+function renderChecklist() {
+  const p=currentProject(), room=currentRoom();
+  document.getElementById("activeRoomTitle").textContent = room.name + " Repair Checklist";
+  const roomItems=itemsForRoom(room);
+  const groups=[...new Set(roomItems.map(i=>i.group))];
+  const html=groups.map(group=> {
+    const gItems=roomItems.filter(i=>i.group===group);
+    const gk=groupKey(room.id,group);
+    const complete = isGroupComplete(room.id,group,gItems);
+    return `<details open>
+      <summary><span>${escapeHtml(room.name)}: ${escapeHtml(group)}</span><span>${complete ? "✅" : "○"}</span></summary>
+      <div class="groupBody">
+        <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px">
+          <input type="checkbox" style="width:auto" ${p.noAction[gk]?"checked":""} onchange="toggleNoAction('${gk}', this.checked)">
+          No Action Needed
+        </label>
+        ${gItems.map(item => renderItem(room.id,item)).join("")}
+      </div>
+    </details>`;
+  }).join("");
+  document.getElementById("checklist").innerHTML = html || `<div class="empty">No repair groups for this room.</div>`;
+}
+function renderItem(roomId,item) {
+  const p=currentProject();
+  const key=selectionKey(roomId,item.id);
+  const s=p.selections[key] || {checked:false, qty:"", cost:item.cost, note:""};
+  const total=(s.checked ? (Number(s.qty)||0) * (Number(s.cost)||0) : 0);
+  return `<div class="item">
+    <div class="itemTop">
+      <input class="check" type="checkbox" ${s.checked?"checked":""} onchange="updateSelection('${key}','checked',this.checked,'${item.id}')">
+      <div class="itemName">${escapeHtml(item.name)}<div class="meta">${escapeHtml(item.unit)} · standard ${money(item.cost)}</div></div>
+      <button class="small danger" onclick="removeItemFromProject('${key}')">Delete</button>
+    </div>
+    <div class="itemControls">
+      <div><label>Qty</label><input type="number" min="0" step="0.01" value="${escapeHtml(s.qty)}" oninput="updateSelection('${key}','qty',this.value,'${item.id}')"></div>
+      <div><label>Unit Cost</label><input type="number" min="0" step="0.01" value="${escapeHtml(s.cost)}" oninput="updateSelection('${key}','cost',this.value,'${item.id}')"></div>
+    </div>
+    <button class="small secondary" style="margin-top:8px" onclick="saveCostGlobally('${key}','${item.id}')">Save this cost as global standard</button>
+    <label>Note</label><input value="${escapeHtml(s.note||"")}" placeholder="Optional note" oninput="updateSelection('${key}','note',this.value,'${item.id}')">
+    <div class="lineTotal">Line Total: ${money(total)}</div>
+  </div>`;
+}
+function updateSelection(key,field,value,itemId) {
+  const p=currentProject();
+  const item = REPAIR_ITEMS.find(i=>i.id===itemId) || {cost:0};
+  if(!p.selections[key]) p.selections[key]={checked:false, qty:"", cost:item.cost, note:""};
+  p.selections[key][field]=value;
+  if(field==="checked" && value && !p.selections[key].qty) p.selections[key].qty=1;
+  render();
+}
+function toggleNoAction(gk,checked) { currentProject().noAction[gk]=checked; render(); }
+function removeItemFromProject(key) {
+  const p=currentProject();
+  const itemId=key.split("::")[1];
+  const item=REPAIR_ITEMS.find(i=>i.id===itemId);
+  if(!item) return;
+  if(!confirm(`Remove "${item.name}" from this project?`)) return;
+  if(!p.removedItems) p.removedItems=[];
+  if(!p.removedItems.includes(itemId)) p.removedItems.push(itemId);
+  Object.keys(p.selections).forEach(k => { if(k.endsWith("::"+itemId)) delete p.selections[k]; });
+  render();
+}
+function addCustomItem() {
+  const p=currentProject(), room=currentRoom();
+  const name=prompt("Custom item name:");
+  if(!name) return;
+  const cost=Number(prompt("Unit cost:", "0"))||0;
+  const unit=prompt("Unit type:", "ea.") || "ea.";
+  const group=prompt("Repair group name:", "Custom") || "Custom";
+  const id="custom-"+uid();
+  const section=room.type==="Bathroom" ? "Bathroom" : room.type==="Bedroom" || room.type==="Living / Common Area" ? "Interior / General" : room.type;
+  REPAIR_ITEMS.push({id,name,cost,unit,section,group});
+  if(p.removedItems) p.removedItems = p.removedItems.filter(x => x !== id);
+  render();
+}
+function saveCostGlobally(key,itemId) {
+  const p=currentProject();
+  const s=p.selections[key];
+  if(!s) return alert("Select or edit this item first.");
+  const newCost=Number(s.cost)||0;
+  const item=REPAIR_ITEMS.find(i=>i.id===itemId);
+  if(!item) return;
+  if(!confirm(`Update global standard price for "${item.name}" to ${money(newCost)}? This will update matching selected items across saved projects.`)) return;
+  const prices=loadGlobalPrices();
+  prices[itemId]=newCost;
+  saveGlobalPrices(prices);
+  item.cost=newCost;
+  state.projects.forEach(project => {
+    Object.keys(project.selections || {}).forEach(k => {
+      if(k.endsWith("::"+itemId)) project.selections[k].cost=newCost;
+    });
+  });
+  render();
+}
+function resetStandardPrices() {
+  if(!confirm("Reset all global price updates and project item costs back to the original price list?")) return;
+  localStorage.removeItem(GLOBAL_PRICE_KEY);
+  // Restore from original embedded data by reloading the page.
+  alert("Prices reset. The page will reload now.");
+  location.reload();
+}
+
+function isGroupComplete(roomId,group,gItems) {
+  const p=currentProject();
+  if(p.noAction[groupKey(roomId,group)]) return true;
+  return gItems.some(i => p.selections[selectionKey(roomId,i.id)]?.checked);
+}
+function calculateTotal() {
+  const p=currentProject();
+  return Object.values(p.selections).reduce((sum,s)=> sum + (s.checked ? (Number(s.qty)||0)*(Number(s.cost)||0) : 0), 0);
+}
+function progressStats() {
+  const p=currentProject(); let total=0, done=0;
+  p.rooms.forEach(room=> {
+    const roomItems=itemsForRoom(room);
+    [...new Set(roomItems.map(i=>i.group))].forEach(group=> {
+      total++; if(isGroupComplete(room.id,group,roomItems.filter(i=>i.group===group))) done++;
+    });
+  });
+  return {total, done, pct: total ? Math.round(done/total*100) : 0};
+}
+function renderTotals() {
+  const total=calculateTotal();
+  document.getElementById("grandTotal").textContent=money(total);
+  const ps=progressStats();
+  document.getElementById("progress").style.width=ps.pct+"%";
+  document.getElementById("progressText").textContent=`${ps.pct}% complete (${ps.done}/${ps.total} groups reviewed)`;
+  renderDeal();
+}
+function saveDeal() {
+  const p=currentProject();
+  ["arv","purchase","holding","closing","targetProfit","buffer"].forEach(id => {
+    const el=document.getElementById(id);
+    if(el) p.deal[id]=el.value;
+  });
+  saveState(); renderDeal();
+}
+function getCheckedRows() {
+  const p=currentProject();
+  const rows=[];
+  p.rooms.forEach(room => {
+    const roomItems=itemsForRoom(room);
+    roomItems.forEach(item => {
+      const s=p.selections[selectionKey(room.id,item.id)];
+      if(s?.checked) {
+        rows.push({room, item, selection:s, total:(Number(s.qty)||0)*(Number(s.cost)||0)});
+      }
+    });
+  });
+  return rows;
+}
+function getRiskFlags() {
+  const repairs=calculateTotal();
+  const rows=getCheckedRows();
+  const flags=[];
+  const highRiskTerms=["furnace","condensing","package unit","hvac","ducting","water heater","electrical","rewire","panel","foundation","structural","roof","plumbing","aluminum wiring","tub tile surround","tiled shower"];
+  rows.forEach(r => {
+    const name=(r.item.name||"").toLowerCase();
+    if(highRiskTerms.some(term => name.includes(term))) {
+      flags.push(`High-impact item selected: ${r.room.name} — ${r.item.name}`);
+    }
+    if(r.total >= 5000) flags.push(`Large line item: ${r.item.name} is ${money(r.total)}`);
+  });
+  if(repairs >= 60000) flags.push("Repair estimate is above $60,000 — manager review recommended.");
+  else if(repairs >= 40000) flags.push("Repair estimate is above $40,000 — verify scope before offer.");
+  if(rows.length >= 20) flags.push("Many repair items selected — check for missed duplicates or overlapping scope.");
+  return [...new Set(flags)].slice(0,8);
+}
+function renderDeal() {
+  const p=currentProject();
+  ["arv","purchase","holding","closing","targetProfit","buffer"].forEach(id => { const el=document.getElementById(id); if(el) el.value=p.deal[id]||""; });
+  const arv=Number(p.deal.arv)||0, purchase=Number(p.deal.purchase)||0, holding=Number(p.deal.holding)||0, closing=Number(p.deal.closing)||0;
+  const targetProfit=Number(p.deal.targetProfit)||0, buffer=Number(p.deal.buffer)||0;
+  const repairs=calculateTotal();
+  const profit=arv-purchase-repairs-holding-closing;
+  const maxOffer=arv-repairs-holding-closing-targetProfit-buffer;
+  const margin=arv ? Math.round((profit/arv)*100) : 0;
+  const risk = profit >= targetProfit && profit >= 30000 ? "Strong margin" : profit >= 15000 ? "Moderate margin" : "High risk / review carefully";
+  const offerGap = purchase ? maxOffer - purchase : 0;
+  const offerMessage = !arv ? "Enter ARV to calculate max offer." : offerGap >= 0 ? `Current purchase is ${money(offerGap)} below max offer.` : `Current purchase is ${money(Math.abs(offerGap))} above max offer.`;
+  document.getElementById("dealResult").innerHTML = `
+    <strong>Repair Estimate:</strong> ${money(repairs)}<br>
+    <strong>Estimated Profit:</strong> ${money(profit)} (${arv ? margin + "% margin" : "margin needs ARV"})<br>
+    <strong>Maximum Offer:</strong> ${money(maxOffer)}<br>
+    <strong>Offer Check:</strong> ${offerMessage}<br>
+    <strong>Risk:</strong> ${risk}
+  `;
+  const flags=getRiskFlags();
+  const riskEl=document.getElementById("riskFlags");
+  if(riskEl) {
+    riskEl.innerHTML = flags.length
+      ? `<strong>Risk Flags</strong><ul style="margin:8px 0 0 18px;padding:0">${flags.map(f=>`<li>${escapeHtml(f)}</li>`).join("")}</ul>`
+      : `<strong>Risk Flags</strong><br>No major risk flags yet.`;
+  }
+}
+
+async function addPhotos(event) {
+  const files=[...event.target.files];
+  const p=currentProject();
+  for(const file of files) {
+    const dataUrl=await fileToDataURL(file);
+    p.photos.push({id:uid("photo"), name:file.name, dataUrl, addedAt:new Date().toISOString()});
+  }
+  event.target.value="";
+  render();
+}
+function fileToDataURL(file) { return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(file); }); }
+function renderPhotos() {
+  const p=currentProject();
+  document.getElementById("photos").innerHTML = p.photos.map(ph=>`<div class="photo"><img src="${ph.dataUrl}"><button onclick="removePhoto('${ph.id}')">x</button></div>`).join("");
+}
+function removePhoto(id) { currentProject().photos=currentProject().photos.filter(p=>p.id!==id); render(); }
+
+async function exportProject() {
+  const p=currentProject();
+  if(typeof XLSX==="undefined" || typeof JSZip==="undefined") {
+    alert("Export libraries are still loading. Check internet connection once, refresh, then try export.");
+    return;
+  }
+  const rows=[];
+  p.rooms.forEach(room => {
+    const roomItems=itemsForRoom(room);
+    roomItems.forEach(item => {
+      const s=p.selections[selectionKey(room.id,item.id)];
+      if(s?.checked) rows.push({
+        Project:p.name, Room:room.name, Group:item.group, ID:item.id, Item:item.name,
+        Unit:item.unit, Quantity:Number(s.qty)||0, UnitCost:Number(s.cost)||0,
+        LineTotal:(Number(s.qty)||0)*(Number(s.cost)||0), Note:s.note||""
+      });
+    });
+  });
+  const repairs=calculateTotal();
+  const arv=Number(p.deal.arv)||0, purchase=Number(p.deal.purchase)||0, holding=Number(p.deal.holding)||0, closing=Number(p.deal.closing)||0;
+  const targetProfit=Number(p.deal.targetProfit)||0, buffer=Number(p.deal.buffer)||0;
+  const profit=arv-purchase-repairs-holding-closing;
+  const maxOffer=arv-repairs-holding-closing-targetProfit-buffer;
+  rows.push({Project:p.name, Room:"", Group:"", ID:"", Item:"GRAND TOTAL", Unit:"", Quantity:"", UnitCost:"", LineTotal:repairs, Note:""});
+  rows.push({Project:p.name, Room:"Deal Analyzer", Group:"", ID:"", Item:"ARV", Unit:"", Quantity:"", UnitCost:"", LineTotal:arv, Note:""});
+  rows.push({Project:p.name, Room:"Deal Analyzer", Group:"", ID:"", Item:"Purchase Price", Unit:"", Quantity:"", UnitCost:"", LineTotal:purchase, Note:""});
+  rows.push({Project:p.name, Room:"Deal Analyzer", Group:"", ID:"", Item:"Estimated Profit", Unit:"", Quantity:"", UnitCost:"", LineTotal:profit, Note:""});
+  rows.push({Project:p.name, Room:"Deal Analyzer", Group:"", ID:"", Item:"Maximum Offer", Unit:"", Quantity:"", UnitCost:"", LineTotal:maxOffer, Note:"Includes target profit and safety buffer"});
+  getRiskFlags().forEach(flag => rows.push({Project:p.name, Room:"Risk Flags", Group:"", ID:"", Item:flag, Unit:"", Quantity:"", UnitCost:"", LineTotal:"", Note:""}));
+  const ws=XLSX.utils.json_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Cost Breakdown");
+  const xlsxArray=XLSX.write(wb, {bookType:"xlsx", type:"array"});
+  const zip=new JSZip();
+  zip.file(`${safeFile(p.name)}-cost-breakdown.xlsx`, xlsxArray);
+  p.photos.forEach((ph,idx)=> {
+    const parts=ph.dataUrl.split(",");
+    const ext=(parts[0].match(/image\/(\w+)/)||[])[1] || "jpg";
+    zip.file(`photos/photo-${idx+1}.${ext}`, parts[1], {base64:true});
+  });
+  const blob=await zip.generateAsync({type:"blob"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`${safeFile(p.name)}-export.zip`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function safeFile(s) { return String(s||"project").replace(/[^a-z0-9_-]+/gi,"-").replace(/-+/g,"-").slice(0,60); }
+
+
+function updateOnlineStatus() {
+  const el = document.getElementById("onlineStatus");
+  if (!el) return;
+  el.textContent = navigator.onLine ? "Mobile Offline PWA" : "Offline Mode";
+}
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
+updateOnlineStatus();
+
+if("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./service-worker.js");
+      console.log("Service worker registered:", registration.scope);
+      await navigator.serviceWorker.ready;
+      console.log("Service worker ready");
+    } catch (err) {
+      console.error("Service worker registration failed", err);
+    }
+  });
+}
+render();
+</script>
+</body>
+</html>
